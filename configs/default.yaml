@@ -53,3 +53,52 @@ lambdas:
   # λ_R — penalty for escalation regret (wasted energy on failed low-tier
   #        attempts before the query was ultimately answered at a higher tier).
   regret: 0.20
+
+# ---------------------------------------------------------------------------
+# Stage 3 PINN (Physics-Informed Neural Network) — §3.4
+# ---------------------------------------------------------------------------
+# Governs the PINN-guided deep-reasoning stage.
+#
+# The PINN loss regularises the LM output with physics/domain constraints:
+#   L_total = L_task + alpha * L_physics
+pinn:
+  # Weight α blending task loss with physics residual.
+  alpha: 0.1
+
+  # Dimensionality of the hidden PINN representation.
+  hidden_dim: 64
+
+  # Number of collocation points sampled per forward pass for the physics
+  # residual. Higher = more accurate physics enforcement but slower training.
+  n_collocation: 256
+
+  # Maximum wall-clock seconds allowed for a single PINN forward pass
+  # before the stage times out and triggers escalation.
+  timeout_seconds: 30.0
+
+# ---------------------------------------------------------------------------
+# QUBO solver — §4
+# ---------------------------------------------------------------------------
+# Parameters for the simulated-annealing QUBO solver (dimod / neal).
+#
+# The QUBO encodes the stage-selection combinatorial problem:
+#   minimise  x^T Q x
+# where x ∈ {0,1}^n are binary stage-activation variables.
+qubo:
+  # Number of SA sweeps per sample call.
+  num_sweeps: 1000
+
+  # Number of independent SA reads (solutions) per solve() call.
+  num_reads: 10
+
+  # Simulated-annealing temperature schedule: 'geometric' or 'linear'.
+  beta_schedule_type: geometric
+
+  # Initial inverse-temperature (low → hot start for exploration).
+  beta_range_min: 0.1
+
+  # Final inverse-temperature (high → cold end for exploitation).
+  beta_range_max: 4.0
+
+  # Random seed for reproducibility (null = non-deterministic).
+  seed: 42
