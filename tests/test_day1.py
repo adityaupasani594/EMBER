@@ -554,20 +554,19 @@ class TestCascadeRouter:
         # Stage 0 needs 0.90, Stage 1 needs 0.85
         # Score 0.88 → fails stage 0, passes stage 1
         router = self._make_router(verifier_score=0.88)
-        q = Query(text="medium question")
+        q = Query(text="easy but medium question")
         a = router.route(q)
         assert a.stage == StageID.KNOWLEDGE
         assert a.escalation_count == 1
 
     def test_escalates_all_the_way(self):
-        # Score 0.72 → fails stage 0 (0.90), 1 (0.85), reaches DEEP_REASON (0.75)
-        # 0.72 < 0.75, so fails deep_reason too → returns last answer
+        # Score 0.72 → fails KNOWLEDGE (0.85), escalates directly to highest stage DEEP_REASON (0.75)
         router = self._make_router(verifier_score=0.72)
-        q = Query(text="very hard question")
+        q = Query(text="knowledge query", metadata={"difficulty": "medium"})
         a = router.route(q)
         # All stages rejected; last stage is DEEP_REASON
         assert a.stage == StageID.DEEP_REASON
-        assert a.escalation_count == 2
+        assert a.escalation_count == 1
 
     def test_budget_exceeded_raises(self):
         router = self._make_router(

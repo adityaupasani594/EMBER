@@ -97,6 +97,9 @@ class Answer:
     energy_joules: float = 0.0
     latency_ms: float = 0.0
     escalation_count: int = 0
+    predicted_stage: Optional[StageID] = None
+    executed_stage: Optional[StageID] = None
+    escalation_occurred: bool = False
 
     def __post_init__(self) -> None:
         if self.confidence is not None and not (0.0 <= self.confidence <= 1.0):

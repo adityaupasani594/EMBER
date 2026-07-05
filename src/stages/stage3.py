@@ -28,11 +28,17 @@ The PINN head is intentionally kept small (hidden_dim configurable, default
 from __future__ import annotations
 
 import time
-from typing import Optional
 
 import torch
 import torch.nn as nn
 
+from src._shared import (
+    estimate_flops_for_stage,
+    estimate_resource_usage_from_flops,
+    lookup_knowledge_fact,
+    stable_seed,
+    tokenize,
+)
 from src.stages.base import BaseStage
 from src.types import Answer, Query, StageID
 
@@ -150,12 +156,18 @@ class Stage3PINN(BaseStage):
         n_collocation: int = 256,
         timeout_seconds: float = 30.0,
         device: str = "cpu",
+        flops_per_joule: float = 2.5e9,
+        flops_per_ms: float = 2.0e7,
+        seed: int = 0,
     ) -> None:
         self._hidden_dim = hidden_dim
         self._alpha = alpha
         self._n_collocation = n_collocation
         self._timeout_seconds = timeout_seconds
         self._device = torch.device(device)
+        self._flops_per_joule = flops_per_joule
+        self._flops_per_ms = flops_per_ms
+        self._seed = seed
 
         self._pinn = PINNHead(hidden_dim=hidden_dim, alpha=alpha).to(self._device)
         self._pinn.eval()
@@ -186,27 +198,39 @@ class Stage3PINN(BaseStage):
         t_start = time.perf_counter()
 
         try:
-            answer_text = self._pinn_forward(query)
+            answer_text, mean_residual = self._pinn_forward(query)
         except TimeoutError:
             # Timed-out answers still return so the tracker can record cost;
             # low-quality text ensures the verifier rejects and escalates.
-            answer_text = "[Stage3PINN timeout — escalating]"
+            answer_text = "[Stage3PINN timeout - escalating]"
+            mean_residual = 1.5
 
         elapsed_ms = (time.perf_counter() - t_start) * 1_000
+        flops = estimate_flops_for_stage(
+            self.stage_id,
+            len(tokenize(query.text)),
+            hidden_dim=self._hidden_dim,
+            n_collocation=self._n_collocation,
+        )
+        flops += 100_000.0 * mean_residual
+        energy_joules, latency_ms = estimate_resource_usage_from_flops(
+            flops,
+            flops_per_joule=self._flops_per_joule,
+            flops_per_ms=self._flops_per_ms,
+        )
 
         return Answer(
             text=answer_text,
             stage=StageID.DEEP_REASON,
-            # confidence intentionally None — filled by ThresholdGate
-            energy_joules=0.0,
-            latency_ms=elapsed_ms,
+            energy_joules=energy_joules,
+            latency_ms=latency_ms + elapsed_ms,
         )
 
     # ------------------------------------------------------------------
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _pinn_forward(self, query: Query) -> str:
+    def _pinn_forward(self, query: Query) -> tuple[str, float]:
         """
         Encode query → latent → PINN residual → synthesise answer text.
 
@@ -216,7 +240,7 @@ class Stage3PINN(BaseStage):
 
         # Deterministic pseudo-latent seeded by query hash.
         rng = torch.Generator()
-        rng.manual_seed(hash(query.text) % (2 ** 32))
+        rng.manual_seed(stable_seed(query.text, self._seed))
 
         with torch.no_grad():
             # Simulate collocation-point sampling
@@ -228,6 +252,8 @@ class Stage3PINN(BaseStage):
             )
             residuals = self._pinn(z)          # (n_collocation, 1)
             mean_residual = residuals.mean().item()
+
+        fact = lookup_knowledge_fact(query.text, max_rank=4)
 
         elapsed = time.perf_counter() - t0
         if elapsed > self._timeout_seconds:
@@ -241,11 +267,16 @@ class Stage3PINN(BaseStage):
             else "medium" if mean_residual < 1.0
             else "low"
         )
+        if fact is not None:
+            return (
+                f"[Stage3PINN | residual={mean_residual:.4f} | quality={quality_tag}] "
+                f"{fact.answer}"
+            ), mean_residual
         return (
             f"[Stage3PINN | residual={mean_residual:.4f} | "
             f"quality={quality_tag}] "
             f"Answer for: {query.text[:80]}"
-        )
+        ), mean_residual
 
     # ------------------------------------------------------------------
     # Introspection

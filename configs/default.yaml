@@ -102,3 +102,39 @@ qubo:
 
   # Random seed for reproducibility (null = non-deterministic).
   seed: 42
+
+# ---------------------------------------------------------------------------
+# EAAR (Energy-Aware Adaptive Router)
+# ---------------------------------------------------------------------------
+# Stage selection utility is computed as:
+#   score(stage) = predicted_accuracy(stage)
+#                 - lambda_energy * predicted_energy(stage)
+#                 - lambda_latency * predicted_latency(stage)
+# The router calibrates stage thresholds on a held-out validation split.
+eaar:
+  # Energy penalty used in the stage-score formula.
+  lambda_energy: 0.10
+
+  # Latency penalty used in the stage-score formula.
+  lambda_latency: 0.05
+
+  # Fraction of the bundled benchmark reserved for calibration.
+  validation_fraction: 0.40
+
+  # Minimum precision target when calibrating per-stage thresholds.
+  target_precision: 0.80
+
+# ---------------------------------------------------------------------------
+# Measurement methodology — FLOPs-based estimate
+# ---------------------------------------------------------------------------
+# Resource accounting is estimated from token/shape-derived FLOPs proxies and
+# then converted into Joules and milliseconds with fixed conversion factors.
+# This is the primary methodology used in the current repository.
+measurement:
+  methodology: flops_estimate
+
+  # Approximate compute budget conversion used to derive energy_joules.
+  flops_per_joule: 2500000000.0
+
+  # Approximate compute budget conversion used to derive latency_ms.
+  flops_per_ms: 20000000.0
