@@ -1,0 +1,23 @@
+[
+  {
+    "router_name": "cascade_no_prediction",
+    "seed": 0.0,
+    "accuracy": 0.562962962962963,
+    "energy_joules": 5.023901234567901e-06,
+    "latency_ms": 0.014830755618716003
+  },
+  {
+    "router_name": "cascade",
+    "seed": 9.0,
+    "accuracy": 0.9734567901234568,
+    "energy_joules": 2.0818607133391582e-05,
+    "latency_ms": 0.018866750077240035
+  },
+  {
+    "router_name": "always_largest",
+    "seed": 0.0,
+    "accuracy": 0.9858024691358025,
+    "energy_joules": 4.739938271604938e-05,
+    "latency_ms": 0.019511682752958774
+  }
+]

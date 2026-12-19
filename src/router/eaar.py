@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from statistics import mean
-from typing import Sequence
+from typing import Any, Callable, Sequence
 
 from src._shared import infer_domain
 from src.eval.datasets import QAExample
@@ -39,6 +39,11 @@ class StageUtilityProfile:
     threshold: float
     difficulty_accuracy: dict[str, float] = field(default_factory=dict)
     domain_accuracy: dict[str, float] = field(default_factory=dict)
+    domain_energy_joules: dict[str, float] = field(default_factory=dict)
+    domain_latency_ms: dict[str, float] = field(default_factory=dict)
+    accuracy_model: Any = None
+    energy_model: Any = None
+    latency_model: Any = None
 
 
 @dataclass(frozen=True)
@@ -179,6 +184,7 @@ class EnergyAwareAdaptiveRouter(RoutingPolicy):
         *,
         lambda_energy: float,
         lambda_latency: float,
+        feature_extractor: Callable[[Query], list[float]] | None = None,
     ) -> None:
         if not stages:
             raise ValueError("EnergyAwareAdaptiveRouter requires at least one stage.")
@@ -187,6 +193,7 @@ class EnergyAwareAdaptiveRouter(RoutingPolicy):
         self._verifier = verifier
         self._lambda_energy = lambda_energy
         self._lambda_latency = lambda_latency
+        self._feature_extractor = feature_extractor
         self._last_decision: EAARDecision | None = None
 
     @property
@@ -199,8 +206,14 @@ class EnergyAwareAdaptiveRouter(RoutingPolicy):
 
     def _predicted_accuracy(self, stage: BaseStage, query: Query) -> float:
         profile = self._calibration.stage_profiles[stage.stage_id]
+        if profile.accuracy_model is not None and self._feature_extractor is not None:
+            feats = [self._feature_extractor(query)]
+            prob = float(profile.accuracy_model.predict_proba(feats)[0][1])
+            return max(0.0, min(1.0, prob))
         difficulty = str(query.metadata.get("difficulty", ""))
         domain = str(query.metadata.get("domain", infer_domain(query.text)))
+        if domain in profile.domain_accuracy and not difficulty:
+            return profile.domain_accuracy[domain]
         components = [profile.predicted_accuracy]
         if difficulty in profile.difficulty_accuracy:
             components.append(profile.difficulty_accuracy[difficulty])
@@ -211,7 +224,19 @@ class EnergyAwareAdaptiveRouter(RoutingPolicy):
     def _score_stage(self, stage: BaseStage, query: Query) -> float:
         profile = self._calibration.stage_profiles[stage.stage_id]
         predicted_accuracy = self._predicted_accuracy(stage, query)
-        return predicted_accuracy - self._lambda_energy * profile.predicted_energy_joules - self._lambda_latency * profile.predicted_latency_ms
+        if self._feature_extractor is not None and profile.energy_model is not None:
+            feats = [self._feature_extractor(query)]
+            predicted_energy = max(0.0, float(profile.energy_model.predict(feats)[0]))
+        else:
+            domain = str(query.metadata.get("domain", infer_domain(query.text)))
+            predicted_energy = profile.domain_energy_joules.get(domain, profile.predicted_energy_joules)
+        if self._feature_extractor is not None and profile.latency_model is not None:
+            feats = [self._feature_extractor(query)]
+            predicted_latency = max(0.0, float(profile.latency_model.predict(feats)[0]))
+        else:
+            domain = str(query.metadata.get("domain", infer_domain(query.text)))
+            predicted_latency = profile.domain_latency_ms.get(domain, profile.predicted_latency_ms)
+        return predicted_accuracy - self._lambda_energy * predicted_energy - self._lambda_latency * predicted_latency
 
     def route(self, query: Query) -> Answer:
         scored_stages = sorted(

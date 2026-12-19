@@ -1,0 +1,68 @@
+{
+  "always_largest": {
+    "n_examples": 160,
+    "accuracy": 0.71875,
+    "mean_energy_joules": 28.686224988438802,
+    "median_energy_joules": 14.14320412523984,
+    "mean_latency_ms": 6002.75398410625,
+    "median_latency_ms": 3094.808834,
+    "escalation_rate": 0.0,
+    "stage_counts": {
+      "REASONING": 160
+    }
+  },
+  "fixed_threshold": {
+    "n_examples": 160,
+    "accuracy": 0.5625,
+    "mean_energy_joules": 12.017447668897393,
+    "median_energy_joules": 5.3562305754344255,
+    "mean_latency_ms": 2636.16703258125,
+    "median_latency_ms": 1166.481083,
+    "escalation_rate": 0.0,
+    "stage_counts": {
+      "REFLEX": 37,
+      "KNOWLEDGE": 44,
+      "REASONING": 79
+    }
+  },
+  "cascade": {
+    "n_examples": 160,
+    "accuracy": 0.64375,
+    "mean_energy_joules": 36.94957589911647,
+    "median_energy_joules": 6.696993911062052,
+    "mean_latency_ms": 7251.80137503125,
+    "median_latency_ms": 933.260771,
+    "escalation_rate": 0.79375,
+    "stage_counts": {
+      "REASONING": 113,
+      "KNOWLEDGE": 24,
+      "REFLEX": 23
+    }
+  },
+  "learned_router": {
+    "n_examples": 160,
+    "accuracy": 0.625,
+    "mean_energy_joules": 23.621842264843217,
+    "median_energy_joules": 4.582526611499394,
+    "mean_latency_ms": 4716.22670101875,
+    "median_latency_ms": 772.4461249999999,
+    "escalation_rate": 0.0,
+    "stage_counts": {
+      "REASONING": 118,
+      "REFLEX": 42
+    }
+  },
+  "eaar": {
+    "n_examples": 160,
+    "accuracy": 0.7,
+    "mean_energy_joules": 24.877075448758337,
+    "median_energy_joules": 11.613132793969823,
+    "mean_latency_ms": 5082.472897075,
+    "median_latency_ms": 2149.58825,
+    "escalation_rate": 0.2375,
+    "stage_counts": {
+      "REASONING": 122,
+      "KNOWLEDGE": 38
+    }
+  }
+}

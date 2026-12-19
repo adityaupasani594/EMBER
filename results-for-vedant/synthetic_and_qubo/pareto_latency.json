@@ -1,0 +1,23 @@
+[
+  {
+    "router_name": "fixed_threshold",
+    "seed": 1.0,
+    "accuracy": 0.9549382716049383,
+    "energy_joules": 2.483962962962963e-05,
+    "latency_ms": 0.013805416719669988
+  },
+  {
+    "router_name": "cascade_no_gating",
+    "seed": 0.0,
+    "accuracy": 0.9734567901234568,
+    "energy_joules": 2.0858709422438352e-05,
+    "latency_ms": 0.018730091129681627
+  },
+  {
+    "router_name": "always_largest",
+    "seed": 6.0,
+    "accuracy": 0.9858024691358025,
+    "energy_joules": 4.739938271604938e-05,
+    "latency_ms": 0.019508846937250315
+  }
+]

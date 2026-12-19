@@ -1,0 +1,38 @@
+# Configuration for the real-LLM Ollama pilot on GSM8K + MMLU.
+# Maps cascade tiers to local Ollama models of increasing capacity.
+
+ollama:
+  base_url: "http://127.0.0.1:11434"
+  temperature: 0.0
+  max_tokens: 512
+  timeout_seconds: 120.0
+  models:
+    REFLEX: "qwen2.5:0.5b"
+    KNOWLEDGE: "qwen2.5:3b"
+    REASONING: "qwen2.5:7b"
+
+measurement:
+  default_power_watts: 15.0
+  use_powermetrics: true
+  sample_interval_ms: 100
+
+thresholds:
+  tau_0: 0.50
+  tau_1: 0.60
+  tau_2: 0.60
+  tau_3: 0.60
+  tau_4: 0.60
+  fixed_default: 0.45
+
+budgets:
+  energy_joules: 2000.0
+  latency_ms: 120000.0
+
+lambdas:
+  energy: 0.0045
+  latency: 0.00001
+  regret: 0.20
+
+eaar:
+  target_precision: 0.70
+  val_fraction: 0.20

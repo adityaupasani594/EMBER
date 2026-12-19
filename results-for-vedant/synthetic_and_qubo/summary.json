@@ -1,0 +1,144 @@
+{
+  "dataset": "ember_mixed_qa_small",
+  "n_records": 97200,
+  "n_aggregates": 60,
+  "pareto_energy_count": 3,
+  "pareto_latency_count": 3,
+  "tuned_thresholds": {
+    "tau_0": 0.0,
+    "tau_1": 0.0,
+    "tau_2": 0.0,
+    "tau_3": 0.0,
+    "tau_4": 0.7
+  },
+  "ablation_metrics": {
+    "always_largest": {
+      "accuracy_mean": 0.9858024691358025,
+      "accuracy_std": 0.0,
+      "energy_mean": 4.739938271604938e-05,
+      "energy_std": 0.0,
+      "latency_mean": 0.019547445929447047,
+      "latency_std": 3.078279903901215e-05,
+      "escalation_rate_mean": 0.0
+    },
+    "cascade": {
+      "accuracy_mean": 0.9734567901234569,
+      "accuracy_std": 1.4210854715202004e-16,
+      "energy_mean": 2.0855891997711276e-05,
+      "energy_std": 1.9564053677605062e-08,
+      "latency_mean": 0.018845283733833665,
+      "latency_std": 6.663357723319456e-05,
+      "escalation_rate_mean": 0.0
+    },
+    "cascade_no_gating": {
+      "accuracy_mean": 0.9734567901234569,
+      "accuracy_std": 1.4210854715202004e-16,
+      "energy_mean": 2.085908273545324e-05,
+      "energy_std": 1.9698066314193753e-08,
+      "latency_mean": 0.01895859878409082,
+      "latency_std": 0.00040648905252916597,
+      "escalation_rate_mean": 0.0
+    },
+    "cascade_no_prediction": {
+      "accuracy_mean": 0.5629629629629629,
+      "accuracy_std": 7.105427357601002e-17,
+      "energy_mean": 5.023901234567901e-06,
+      "energy_std": 0.0,
+      "latency_mean": 0.014885447490425013,
+      "latency_std": 5.62105324069368e-05,
+      "escalation_rate_mean": 0.0
+    },
+    "fixed_threshold": {
+      "accuracy_mean": 0.954938271604938,
+      "accuracy_std": 1.4210854715202004e-16,
+      "energy_mean": 2.4839629629629633e-05,
+      "energy_std": 3.3881317890172014e-21,
+      "latency_mean": 0.013951354144524803,
+      "latency_std": 8.196855496838989e-05,
+      "escalation_rate_mean": 0.0
+    },
+    "sequential_cascade": {
+      "accuracy_mean": 0.9561728395061729,
+      "accuracy_std": 1.4210854715202004e-16,
+      "energy_mean": 0.00043176527178854525,
+      "energy_std": 7.334269461423978e-07,
+      "latency_mean": 0.17015047605042147,
+      "latency_std": 0.0011119017480866568,
+      "escalation_rate_mean": 2.1111111111111116
+    }
+  },
+  "confusion_matrix": {
+    "REFLEX": {
+      "REFLEX": 857,
+      "KNOWLEDGE": 0,
+      "REASONING": 0,
+      "DEEP_REASON": 0,
+      "EXPERT_SELECT": 0
+    },
+    "KNOWLEDGE": {
+      "REFLEX": 0,
+      "KNOWLEDGE": 534,
+      "REASONING": 0,
+      "DEEP_REASON": 0,
+      "EXPERT_SELECT": 0
+    },
+    "REASONING": {
+      "REFLEX": 0,
+      "KNOWLEDGE": 0,
+      "REASONING": 171,
+      "DEEP_REASON": 0,
+      "EXPERT_SELECT": 0
+    },
+    "DEEP_REASON": {
+      "REFLEX": 0,
+      "KNOWLEDGE": 0,
+      "REASONING": 0,
+      "DEEP_REASON": 19,
+      "EXPERT_SELECT": 0
+    },
+    "EXPERT_SELECT": {
+      "REFLEX": 0,
+      "KNOWLEDGE": 0,
+      "REASONING": 0,
+      "DEEP_REASON": 0,
+      "EXPERT_SELECT": 39
+    }
+  },
+  "per_stage_execution_metrics": {
+    "REFLEX": {
+      "count": 857,
+      "percentage": 0.5290123456790123,
+      "accuracy": 0.9766627771295215,
+      "mean_energy_joules": 5.097222870478413e-06,
+      "mean_latency_ms": 0.01080163601985661
+    },
+    "KNOWLEDGE": {
+      "count": 534,
+      "percentage": 0.3296296296296296,
+      "accuracy": 1.0,
+      "mean_energy_joules": 1.1959325842696629e-05,
+      "mean_latency_ms": 0.02018328464772805
+    },
+    "REASONING": {
+      "count": 171,
+      "percentage": 0.10555555555555556,
+      "accuracy": 0.9473684210526315,
+      "mean_energy_joules": 2.4438596491228066e-05,
+      "mean_latency_ms": 0.020458596500351603
+    },
+    "DEEP_REASON": {
+      "count": 19,
+      "percentage": 0.011728395061728396,
+      "accuracy": 1.0,
+      "mean_energy_joules": 0.0008936271171507181,
+      "mean_latency_ms": 0.3027801262393092
+    },
+    "EXPERT_SELECT": {
+      "count": 39,
+      "percentage": 0.024074074074074074,
+      "accuracy": 0.6410256410256411,
+      "mean_energy_joules": 4.769230769230769e-05,
+      "mean_latency_ms": 0.028122769749711445
+    }
+  }
+}
