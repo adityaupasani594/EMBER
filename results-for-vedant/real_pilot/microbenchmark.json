@@ -1,0 +1,54 @@
+{
+  "n_queries": 20,
+  "embed_model": "nomic-embed-text:latest",
+  "embed_dim": 768,
+  "judge_model": "mistral:latest",
+  "feature_extraction": {
+    "surface_15d": {
+      "n": 20,
+      "mean_latency_ms": 0.32611000024189707,
+      "median_latency_ms": 0.24850000409060158,
+      "min_latency_ms": 0.16959999629762024,
+      "max_latency_ms": 1.5152999985730276,
+      "mean_energy_joules": 0.004891650003628456,
+      "median_energy_joules": 0.0037275000613590237,
+      "min_energy_joules": 0.0025439999444643036,
+      "max_energy_joules": 0.022729499978595413
+    },
+    "semantic_embedding": {
+      "n": 20,
+      "mean_latency_ms": 122.11404999980005,
+      "median_latency_ms": 109.67894999703276,
+      "min_latency_ms": 83.89880000322592,
+      "max_latency_ms": 417.10979999334086,
+      "mean_energy_joules": 1.8317107499970007,
+      "median_energy_joules": 1.6451842499554914,
+      "min_energy_joules": 1.2584820000483887,
+      "max_energy_joules": 6.256646999900113
+    }
+  },
+  "verification": {
+    "learned_linear_verifier": {
+      "n": 20,
+      "mean_latency_ms": 0.2566850005678134,
+      "median_latency_ms": 0.17614999887882732,
+      "min_latency_ms": 0.12349999451544136,
+      "max_latency_ms": 1.6778999997768551,
+      "mean_energy_joules": 0.003850275008517201,
+      "median_energy_joules": 0.0026422499831824098,
+      "min_energy_joules": 0.0018524999177316204,
+      "max_energy_joules": 0.025168499996652827
+    },
+    "llm_as_a_judge": {
+      "n": 20,
+      "mean_latency_ms": 1148.71373,
+      "median_latency_ms": 1344.6116,
+      "min_latency_ms": 560.1292,
+      "max_latency_ms": 1481.6515,
+      "mean_energy_joules": 17.23070595,
+      "median_energy_joules": 20.169173999999998,
+      "min_energy_joules": 8.401938,
+      "max_energy_joules": 22.2247725
+    }
+  }
+}
